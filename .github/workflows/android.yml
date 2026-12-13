@@ -15,10 +15,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract project
-        run: |
-          unzip temanai_android_starter.zip -d extracted
-
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -30,9 +26,20 @@ jobs:
         with:
           channel: stable
 
+      - name: Extract source
+        run: unzip -q temanai_android_starter.zip -d source
+
+      - name: Create Android project
+        run: flutter create --platforms=android --project-name temanai build/temanai
+
+      - name: Copy TemanAI source
+        run: |
+          cp source/temanai_starter/lib/main.dart build/temanai/lib/main.dart
+          cp source/temanai_starter/pubspec.yaml build/temanai/pubspec.yaml
+
       - name: Build APK
         run: |
-          cd extracted/temanai
+          cd build/temanai
           flutter pub get
           flutter build apk --release
 
@@ -40,4 +47,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: TemanAI-APK
-          path: extracted/temanai/build/app/outputs/flutter-apk/app-release.apk
+          path: build/temanai/build/app/outputs/flutter-apk/app-release.apk
